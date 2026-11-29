@@ -30,9 +30,30 @@ jobs:
       - name: run pytest
         run: python -m pytest -q
 
+  containers:
+    name: verify the docker stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: build the forecast image
+        run: |
+          docker compose --progress plain build api
+          docker image inspect --format 'user={{.Config.User}} size={{.Size}} bytes' mlops-assignment-3-api
+          test "$(docker compose run --rm --no-deps api id -u)" = 10001
+      - name: run all three services
+        run: |
+          docker compose up -d --wait --wait-timeout 180
+          docker compose ps
+          curl --fail --silent --show-error http://localhost:5000/health
+          curl --fail --silent --show-error http://localhost:8080/api/v2/monitor/health
+          docker compose exec -T postgres pg_isready -U airflow -d airflow
+      - name: show service status on failure
+        if: failure()
+        run: docker compose ps --all
+
   publish:
     name: publish to ghcr
-    needs: checks
+    needs: [checks, containers]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

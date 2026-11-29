@@ -1,3 +1,5 @@
+name: mlops-assignment-3
+
 services:
   api:
     build:
@@ -34,7 +36,15 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     healthcheck:
-      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8080/api/v2/monitor/health', timeout=3).close()"]
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import json, sys;
+          from urllib.request import urlopen;
+          health = json.load(urlopen('http://127.0.0.1:8080/api/v2/monitor/health', timeout=3));
+          sys.exit(any(health[service]['status'] != 'healthy' for service in ('metadatabase', 'scheduler')))
       interval: 10s
       timeout: 5s
       retries: 12
