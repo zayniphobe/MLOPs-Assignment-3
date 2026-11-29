@@ -1,0 +1,20 @@
+{
+  "version": "btc-ar1-2026-11-28",
+  "source": "Coinbase Exchange BTC-USD",
+  "first_date": "2025-12-15",
+  "last_date": "2026-11-28",
+  "training_count": 349,
+  "recent_closes": [
+    59858.49,
+    59315.85
+  ],
+  "intercept": -0.0011599069619077972,
+  "slope": -0.026382431332722354,
+  "validation": {
+    "start_date": "2026-11-22",
+    "end_date": "2026-11-28",
+    "mae": 631.82,
+    "rmse": 767.17,
+    "mape": 1.04
+  }
+}
