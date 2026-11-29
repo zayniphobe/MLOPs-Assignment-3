@@ -1,0 +1,32 @@
+# Generates load against the ClusterIP service from inside the cluster.
+#   kubectl create configmap locustfile --from-file=loadtest/locustfile.py
+#   kubectl apply -f loadtest/locust-job.yaml
+#   kubectl get hpa btc-forecast --watch
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: btc-forecast-load
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: locust
+          image: locustio/locust:2.37.10
+          args:
+            - -f
+            - /mnt/locust/locustfile.py
+            - --headless
+            - --host=http://btc-forecast
+            - --users=200
+            - --spawn-rate=20
+            - --run-time=4m
+            - --only-summary
+          volumeMounts:
+            - name: locustfile
+              mountPath: /mnt/locust
+      volumes:
+        - name: locustfile
+          configMap:
+            name: locustfile

@@ -1,0 +1,56 @@
+# Retrains inside the cluster with the same steps as the Airflow DAG and
+# writes the approved model to the shared volume the API reads.
+# Run it once now with:
+#   kubectl create job --from=cronjob/btc-forecast-retrain retrain-manual
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: btc-forecast-retrain
+  labels:
+    app: btc-forecast
+spec:
+  schedule: "15 0 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: btc-forecast-retrain
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+          containers:
+            - name: retrain
+              image: ghcr.io/zayniphobe/mlops-assignment-3:latest
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/sh", "-c"]
+              args:
+                - python -m src.pipeline_steps retrain /app/models --max-mape "$BTC_MAX_MAPE"
+              envFrom:
+                - configMapRef:
+                    name: btc-forecast-config
+                - secretRef:
+                    name: btc-forecast-secret
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: models
+                  mountPath: /app/models
+          volumes:
+            - name: models
+              persistentVolumeClaim:
+                claimName: btc-forecast-models

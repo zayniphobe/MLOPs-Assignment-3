@@ -85,9 +85,52 @@ jobs:
         if: failure()
         run: docker compose ps --all
 
+  kubernetes:
+    name: deploy to kind
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: btc
+      - name: build and load the image
+        run: |
+          docker build -f app/Dockerfile -t ghcr.io/zayniphobe/mlops-assignment-3:latest .
+          kind load docker-image ghcr.io/zayniphobe/mlops-assignment-3:latest --name btc
+      - name: apply the manifests
+        run: |
+          kubectl apply -f k8s/
+          kubectl rollout status deployment/btc-forecast --timeout=180s
+          kubectl get pods,svc,hpa,ingress,pvc -o wide
+      - name: query the service
+        run: |
+          kubectl port-forward svc/btc-forecast 8000:80 &
+          sleep 3
+          curl --fail --silent --show-error http://localhost:8000/health
+          curl --fail --silent -H 'Content-Type: application/json' -d '{}' \
+            http://localhost:8000/predict | jq -e '.forecast | length == 7'
+      - name: retrain inside the cluster
+        run: |
+          kubectl create job --from=cronjob/btc-forecast-retrain retrain-ci
+          kubectl wait --for=condition=complete job/retrain-ci --timeout=180s
+          kubectl logs job/retrain-ci
+      - name: delete a pod and wait for a replacement
+        run: |
+          pod=$(kubectl get pods -l app=btc-forecast -o jsonpath='{.items[0].metadata.name}')
+          kubectl delete pod "$pod" --wait=false
+          kubectl rollout status deployment/btc-forecast --timeout=120s
+          kubectl wait --for=condition=ready pod -l app=btc-forecast --timeout=120s
+          kubectl get pods -l app=btc-forecast
+      - name: show cluster state on failure
+        if: failure()
+        run: |
+          kubectl get all
+          kubectl describe pods -l app=btc-forecast
+          kubectl get events --sort-by=.lastTimestamp | tail -30
+
   publish:
     name: publish to ghcr
-    needs: [checks, containers]
+    needs: [checks, containers, kubernetes]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:

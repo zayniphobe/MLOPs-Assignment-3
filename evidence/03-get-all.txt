@@ -1,0 +1,21 @@
+﻿NAME                                READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+pod/btc-forecast-7bf699cf7c-6prrb   1/1     Running   0          12s   10.244.0.8   minikube   <none>           <none>
+pod/btc-forecast-7bf699cf7c-8qbrd   1/1     Running   0          12s   10.244.0.9   minikube   <none>           <none>
+pod/btc-forecast-7bf699cf7c-8v82f   1/1     Running   0          12s   10.244.0.7   minikube   <none>           <none>
+
+NAME                            TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/btc-forecast            ClusterIP   10.102.136.218   <none>        80/TCP         12s     app=btc-forecast
+service/btc-forecast-nodeport   NodePort    10.108.217.39    <none>        80:30080/TCP   12s     app=btc-forecast
+service/kubernetes              ClusterIP   10.96.0.1        <none>        443/TCP        3m12s   <none>
+
+NAME                                               REFERENCE                 TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/btc-forecast   Deployment/btc-forecast   cpu: <unknown>/60%   2         8         3          12s
+
+NAME                                     CLASS   HOSTS                ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/btc-forecast   nginx   btc-forecast.local             80      12s
+
+NAME                                        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/btc-forecast-models   Bound    pvc-e2458c65-5866-4ad3-90fb-10c0d1632bc3   1Gi        RWO            standard       <unset>                 12s   Filesystem
+
+NAME                                 SCHEDULE     TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE   CONTAINERS   IMAGES                                         SELECTOR
+cronjob.batch/btc-forecast-retrain   15 0 * * *   Etc/UTC    False     0        <none>          12s   retrain      ghcr.io/zayniphobe/mlops-assignment-3:latest   <none>

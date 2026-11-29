@@ -1,10 +1,12 @@
 import argparse
 import json
+import os
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from math import isfinite, log
 from pathlib import Path
 from statistics import mean, pstdev
+from urllib.request import Request, urlopen
 
 from src.etl_fetch import HISTORY_DAYS, fetch_candles, read_json, write_json
 from src.train_forecast import train
@@ -71,6 +73,42 @@ def train_candidate(feature_path: Path, model_path: Path, max_mape: float) -> di
     return model
 
 
+def publish_model(model_path: Path, directory: Path, reload_url: str, token: str):
+    model = read_json(model_path)
+    active_file = directory / "active" / "btc.json"
+    if (
+        active_file.exists()
+        and read_json(active_file)["last_date"] > model["last_date"]
+    ):
+        raise ValueError("an older candidate cannot replace the current model")
+
+    registry_file = directory / "registry" / f"{model['version']}.json"
+    write_json(registry_file, model)
+    write_json(active_file, model)
+
+    request = Request(
+        reload_url, headers={"Authorization": f"Bearer {token}"}, method="POST"
+    )
+    with urlopen(request, timeout=20) as response:
+        loaded = json.load(response)
+    if loaded["model_version"] != model["version"]:
+        raise RuntimeError("Flask reported a different model version")
+    print(f"registered {registry_file} and confirmed {loaded['model_version']}")
+
+
+def retrain(directory: Path, as_of: date, max_mape: float) -> None:
+    run = directory / "runs" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    fetch_candles(run / "raw.json", as_of)
+    prepare_features(run / "raw.json", run / "features.json")
+    train_candidate(run / "features.json", run / "candidate.json", max_mape)
+    publish_model(
+        run / "candidate.json",
+        directory,
+        os.environ.get("BTC_RELOAD_URL", "http://api:5000/reload"),
+        os.environ["MODEL_RELOAD_TOKEN"],
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--executor-input", type=json.loads)
@@ -85,6 +123,10 @@ def main() -> None:
     candidate.add_argument("features", type=Path)
     candidate.add_argument("output", type=Path)
     candidate.add_argument("--max-mape", type=float, default=15)
+    everything = commands.add_parser("retrain")
+    everything.add_argument("directory", type=Path)
+    everything.add_argument("--as-of", type=date.fromisoformat)
+    everything.add_argument("--max-mape", type=float, default=15)
     args = parser.parse_args()
 
     model = None
@@ -92,6 +134,12 @@ def main() -> None:
         fetch_candles(args.output, args.as_of or datetime.now(timezone.utc).date())
     elif args.step == "features":
         prepare_features(args.raw, args.output)
+    elif args.step == "retrain":
+        retrain(
+            args.directory,
+            args.as_of or datetime.now(timezone.utc).date(),
+            args.max_mape,
+        )
     else:
         model = train_candidate(args.features, args.output, args.max_mape)
 

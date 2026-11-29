@@ -1,14 +1,12 @@
-import json
 import os
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from pathlib import Path
-from urllib.request import Request, urlopen
 
 from airflow.sdk import dag, get_current_context, task
 
-from src.etl_fetch import fetch_candles, read_json, write_json
-from src.pipeline_steps import prepare_features, train_candidate
+from src.etl_fetch import fetch_candles
+from src.pipeline_steps import prepare_features, publish_model, train_candidate
 
 
 @dag(
@@ -26,7 +24,9 @@ def btc_etl_pipeline():
         context = get_current_context()
         run_key = sha256(context["run_id"].encode()).hexdigest()[:16]
         directory = Path(os.environ.get("BTC_PIPELINE_DIR", "/pipeline"))
-        as_of = context["data_interval_end"].date()
+        # Manual runs in Airflow 3 have no data interval, so use today's date.
+        interval_end = context.get("data_interval_end")
+        as_of = (interval_end or datetime.now(timezone.utc)).date()
         override = context["dag_run"].conf.get("as_of")
         if override:
             as_of = date.fromisoformat(override)
@@ -51,29 +51,12 @@ def btc_etl_pipeline():
 
     @task
     def reload_api(model_path: str) -> None:
-        model = read_json(Path(model_path))
-        directory = Path(os.environ.get("BTC_PIPELINE_DIR", "/pipeline"))
-        active_file = directory / "active" / "btc.json"
-        if (
-            active_file.exists()
-            and read_json(active_file)["last_date"] > model["last_date"]
-        ):
-            raise ValueError("an older candidate cannot replace the current model")
-
-        registry_file = directory / "registry" / f"{model['version']}.json"
-        write_json(registry_file, model)
-        write_json(active_file, model)
-
-        request = Request(
+        publish_model(
+            Path(model_path),
+            Path(os.environ.get("BTC_PIPELINE_DIR", "/pipeline")),
             os.environ.get("BTC_RELOAD_URL", "http://api:5000/reload"),
-            headers={"Authorization": f"Bearer {os.environ['MODEL_RELOAD_TOKEN']}"},
-            method="POST",
+            os.environ["MODEL_RELOAD_TOKEN"],
         )
-        with urlopen(request, timeout=20) as response:
-            loaded = json.load(response)
-        if loaded["model_version"] != model["version"]:
-            raise RuntimeError("Flask reported a different model version")
-        print(f"registered {registry_file} and confirmed {loaded['model_version']}")
 
     reload_api(train_and_validate(build_features(fetch_data())))
 

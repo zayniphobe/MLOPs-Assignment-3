@@ -1,0 +1,9 @@
+﻿configmap/btc-forecast-config created
+secret/btc-forecast-secret created
+deployment.apps/btc-forecast created
+horizontalpodautoscaler.autoscaling/btc-forecast created
+ingress.networking.k8s.io/btc-forecast created
+persistentvolumeclaim/btc-forecast-models created
+cronjob.batch/btc-forecast-retrain created
+service/btc-forecast created
+service/btc-forecast-nodeport created

@@ -1,0 +1,30 @@
+$ kubectl get pods -l app=btc-forecast
+NAME                            READY   STATUS    RESTARTS   AGE
+btc-forecast-7bf699cf7c-hdlsw   1/1     Running   0          6m35s
+btc-forecast-7bf699cf7c-jsf6q   1/1     Running   0          6m35s
+
+$ kubectl delete pod btc-forecast-7bf699cf7c-hdlsw    # at 15:53:58
+pod "btc-forecast-7bf699cf7c-hdlsw" deleted from default namespace
+
+$ kubectl get pods -l app=btc-forecast    # at 15:54:02
+NAME                            READY   STATUS      RESTARTS   AGE
+btc-forecast-7bf699cf7c-hdlsw   0/1     Completed   0          6m41s
+btc-forecast-7bf699cf7c-jsf6q   1/1     Running     0          6m41s
+btc-forecast-7bf699cf7c-llc7h   0/1     Running     0          4s
+
+$ kubectl get pods -l app=btc-forecast    # at 15:54:06
+NAME                            READY   STATUS    RESTARTS   AGE
+btc-forecast-7bf699cf7c-jsf6q   1/1     Running   0          6m45s
+btc-forecast-7bf699cf7c-llc7h   0/1     Running   0          8s
+
+$ kubectl get pods -l app=btc-forecast    # at 15:54:10
+NAME                            READY   STATUS    RESTARTS   AGE
+btc-forecast-7bf699cf7c-jsf6q   1/1     Running   0          6m49s
+btc-forecast-7bf699cf7c-llc7h   1/1     Running   0          12s
+
+$ kubectl get events --sort-by=.lastTimestamp | grep -E "Killing|SuccessfulCreate|Scheduled|Started" | tail -5
+64s         Normal    Killing                        pod/btc-forecast-7bf699cf7c-8qbrd           Stopping container api
+13s         Normal    SuccessfulCreate               replicaset/btc-forecast-7bf699cf7c          (combined from similar events): Created pod: btc-forecast-7bf699cf7c-llc7h
+13s         Normal    Scheduled                      pod/btc-forecast-7bf699cf7c-llc7h           Successfully assigned default/btc-forecast-7bf699cf7c-llc7h to minikube
+13s         Normal    Killing                        pod/btc-forecast-7bf699cf7c-hdlsw           Stopping container api
+11s         Normal    Started                        pod/btc-forecast-7bf699cf7c-llc7h           Container started

@@ -1,0 +1,8 @@
+﻿15:51:28  btc-forecast   Deployment/btc-forecast   cpu: 48%/60%   2     8     8     7m23s  running=8
+15:51:46  btc-forecast   Deployment/btc-forecast   cpu: 48%/60%   2     8     8     7m40s  running=8
+15:52:02  btc-forecast   Deployment/btc-forecast   cpu: 48%/60%   2     8     8     7m56s  running=8
+15:52:18  btc-forecast   Deployment/btc-forecast   cpu: 48%/60%   2     8     8     8m12s  running=7
+15:52:33  btc-forecast   Deployment/btc-forecast   cpu: 2%/60%   2     8     7     8m28s  running=7
+15:52:49  btc-forecast   Deployment/btc-forecast   cpu: 2%/60%   2     8     7     8m44s  running=7
+15:53:05  btc-forecast   Deployment/btc-forecast   cpu: 2%/60%   2     8     7     8m59s  running=7
+15:53:21  btc-forecast   Deployment/btc-forecast   cpu: 2%/60%   2     8     7     9m15s  running=2

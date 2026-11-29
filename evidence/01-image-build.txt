@@ -1,0 +1,158 @@
+﻿minikube : #1 [internal] load build definition from Dockerfile
+At line:1 char:489
++ ... | Out-Null; minikube image build -t ghcr.io/zayniphobe/mlops-assignme ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (#1 [internal] l...from Dockerfile:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+#1 transferring dockerfile: 879B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 6.8s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 240B done
+#3 DONE 0.0s
+
+#4 [build 1/4] FROM 
+docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 
+0.1s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 18.91kB 0.0s done
+#5 DONE 0.1s
+
+#4 [build 1/4] FROM 
+docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 DONE 0.3s
+
+#4 [build 1/4] FROM 
+docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 0B / 248B 0.2s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0B / 12.12MB 0.2s
+#4 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0B / 1.29MB 0.2s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0B / 29.84MB 0.2s
+#4 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.4s done
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 1.05MB / 12.12MB 1.2s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 2.10MB / 12.12MB 1.5s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 3.15MB / 12.12MB 1.8s
+#4 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 1.9s done
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 4.19MB / 12.12MB 2.1s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 5.24MB / 12.12MB 2.6s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 2.10MB / 29.84MB 2.4s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 6.29MB / 12.12MB 2.7s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 7.34MB / 12.12MB 3.0s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 4.19MB / 29.84MB 3.0s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 8.39MB / 12.12MB 3.5s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 9.44MB / 12.12MB 3.8s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 6.29MB / 29.84MB 3.8s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 10.49MB / 12.12MB 4.2s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 11.53MB / 12.12MB 4.4s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 8.39MB / 29.84MB 4.4s
+#4 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 4.7s done
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 10.49MB / 29.84MB 5.1s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 12.58MB / 29.84MB 5.6s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 14.68MB / 29.84MB 5.9s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 16.78MB / 29.84MB 6.3s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 18.87MB / 29.84MB 6.6s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 20.97MB / 29.84MB 6.9s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 23.07MB / 29.84MB 7.2s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 25.17MB / 29.84MB 7.5s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 27.26MB / 29.84MB 7.8s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.36MB / 29.84MB 8.0s
+#4 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 8.0s done
+#4 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+#4 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 2.5s done
+#4 DONE 10.9s
+
+#4 [build 1/4] FROM 
+docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6
+#4 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.4s done
+#4 DONE 11.3s
+
+#4 [build 1/4] FROM 
+docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712
+#4 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 2.1s done
+#4 DONE 13.5s
+
+#4 [build 1/4] FROM 
+docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 0.1s done
+#4 DONE 13.5s
+
+#6 [runtime 2/6] RUN groupadd --gid 10001 forecast     && useradd --uid 10001 --gid forecast --no-create-home forecast
+#6 ...
+
+#7 [build 2/4] WORKDIR /build
+#7 DONE 0.7s
+
+#6 [runtime 2/6] RUN groupadd --gid 10001 forecast     && useradd --uid 10001 --gid forecast --no-create-home forecast
+#6 DONE 0.7s
+
+#8 [build 3/4] COPY app/requirements.txt .
+#8 DONE 0.1s
+
+#9 [runtime 3/6] WORKDIR /srv/forecast
+#9 DONE 0.1s
+
+#10 [build 4/4] RUN python -m venv /opt/venv     && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+#10 12.34 Collecting Flask==3.1.2 (from -r requirements.txt (line 1))
+#10 12.83   Downloading flask-3.1.2-py3-none-any.whl.metadata (3.2 kB)
+#10 13.09 Collecting gunicorn==23.0.0 (from -r requirements.txt (line 2))
+#10 13.21   Downloading gunicorn-23.0.0-py3-none-any.whl.metadata (4.4 kB)
+#10 13.39 Collecting blinker>=1.9.0 (from Flask==3.1.2->-r requirements.txt (line 1))
+#10 13.51   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)
+#10 13.75 Collecting click>=8.1.3 (from Flask==3.1.2->-r requirements.txt (line 1))
+#10 13.88   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#10 14.04 Collecting itsdangerous>=2.2.0 (from Flask==3.1.2->-r requirements.txt (line 1))
+#10 14.17   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)
+#10 14.36 Collecting jinja2>=3.1.2 (from Flask==3.1.2->-r requirements.txt (line 1))
+#10 14.65   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#10 15.22 Collecting markupsafe>=2.1.1 (from Flask==3.1.2->-r requirements.txt (line 1))
+#10 15.39   Downloading 
+markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#10 15.61 Collecting werkzeug>=3.1.0 (from Flask==3.1.2->-r requirements.txt (line 1))
+#10 15.73   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)
+#10 16.00 Collecting packaging (from gunicorn==23.0.0->-r requirements.txt (line 2))
+#10 16.21   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#10 16.36 Downloading flask-3.1.2-py3-none-any.whl (103 kB)
+#10 16.72 Downloading gunicorn-23.0.0-py3-none-any.whl (85 kB)
+#10 16.93 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)
+#10 17.05 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#10 17.33 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)
+#10 17.46 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#10 17.62 Downloading 
+markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#10 17.74 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)
+#10 17.92 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#10 18.02 Installing collected packages: packaging, markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, 
+gunicorn, Flask
+#10 20.18 Successfully installed Flask-3.1.2 blinker-1.9.0 click-8.5.1 gunicorn-23.0.0 itsdangerous-2.2.0 jinja2-3.1.6 
+markupsafe-3.0.4 packaging-26.4 werkzeug-3.1.9
+#10 21.02 
+#10 21.02 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#10 21.02 [notice] To update, run: python -m pip install --upgrade pip
+#10 DONE 21.7s
+
+#11 [runtime 4/6] COPY --from=build /opt/venv /opt/venv
+#11 DONE 0.6s
+
+#12 [runtime 5/6] COPY app/ app/
+#12 DONE 0.1s
+
+#13 [runtime 6/6] COPY src/ src/
+#13 DONE 0.1s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 2.5s done
+#14 exporting manifest sha256:ed6beaf3022c2aeb74c71f62de3c26c7f471687b2eeadc108d71b6b4de35b4ff 0.0s done
+#14 exporting config sha256:e21a1448d6e4d35866d1671eb38460001a9b954ae0305931ea87f60691d0d353 0.0s done
+#14 naming to ghcr.io/zayniphobe/mlops-assignment-3:latest done
+#14 DONE 2.6s

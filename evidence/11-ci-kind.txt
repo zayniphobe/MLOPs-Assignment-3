@@ -1,0 +1,13 @@
+deployment "btc-forecast" successfully rolled out
+pod/btc-forecast-888c7dcc-skqkn   1/1     Running   0          9s    10.244.0.6   btc-control-plane   <none>           <none>
+pod/btc-forecast-888c7dcc-v2hmc   1/1     Running   0          9s    10.244.0.7   btc-control-plane   <none>           <none>
+pod/btc-forecast-888c7dcc-zvk9c   1/1     Running   0          9s    10.244.0.8   btc-control-plane   <none>           <none>
+{"model_stage":"production","model_version":"btc-ar1-2026-11-28","status":"ok","uptime_seconds":8.26}
+true
+btc-ar1-2026-11-28-db150a76ba | MAE 583.38 | RMSE 672.47 | MAPE 0.96% (maximum 15.0%)
+registered /app/models/registry/btc-ar1-2026-11-28-db150a76ba.json and confirmed btc-ar1-2026-11-28-db150a76ba
+pod "btc-forecast-888c7dcc-skqkn" deleted from default namespace
+deployment "btc-forecast" successfully rolled out
+btc-forecast-888c7dcc-6f5wm   1/1     Running   0          7s
+btc-forecast-888c7dcc-v2hmc   1/1     Running   0          28s
+btc-forecast-888c7dcc-zvk9c   1/1     Running   0          28s
