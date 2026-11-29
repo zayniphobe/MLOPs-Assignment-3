@@ -1,0 +1,29 @@
+$ curl -s localhost:5000/health   # before
+{"model_stage":"production","model_version":"btc-ar1-2026-11-28","status":"ok","uptime_seconds":95.14}
+
+$ docker compose exec airflow airflow dags trigger btc_etl_pipeline
+     |                  |                          |                     |                   |          | last_scheduling_decisio |              |          |            |        |                     
+conf | dag_id           | dag_run_id               | data_interval_start | data_interval_end | end_date | n                       | logical_date | run_type | start_date | state  | triggering_user_name
+=====+==================+==========================+=====================+===================+==========+=========================+==============+==========+============+========+=====================
+{}   | btc_etl_pipeline | manual__2026-11-29T10:58 | None                | None              | None     | None                    | None         | manual   | None       | queued | airflow             
+     |                  | :13.270742+00:00         |                     |                   |          |                         |              |          |            |        |                     
+                                                                                                                                                                                                        
+$ airflow tasks states-for-dag-run btc_etl_pipeline manual__2026-11-29T11:04:32.056324+00:00
+task_id              state     started (UTC)
+fetch_data           success   11:04:32
+build_features       success   11:04:34
+train_and_validate   success   11:04:35
+reload_api           success   11:04:36
+
+$ task log highlights
+saved 181 raw candles to /pipeline/runs/858d85c74ddf6380/raw.json
+prepared 180 daily feature rows through 2026-11-28
+btc-ar1-2026-11-28-db150a76ba | MAE 583.38 | RMSE 672.47 | MAPE 0.96% (maximum 15.0%)
+registered /pipeline/registry/btc-ar1-2026-11-28-db150a76ba.json and confirmed btc-ar1-2026-11-28-db150a76ba
+
+$ curl -s localhost:5000/health   # after
+{"model_stage":"production","model_version":"btc-ar1-2026-11-28-db150a76ba","status":"ok","uptime_seconds":516.59}
+
+$ curl -s -H "Content-Type: application/json" -d "{}" localhost:5000/predict
+{"currency":"USD","forecast":[{"closing_price":59265.39,"date":"2026-11-29"},{"closing_price":59239.16,"date":"2026-11-30"},{"closing_price":59214.14,"date":"2026-12-01"},{"closing_price":59189.18,"date":"2026-12-02"},{"closing_price":59164.24,"date":"2026-12-03"},{"closing_price":59139.31,"date":"2026-12-04"},{"closing_price":59114.39,"date":"2026-12-05"}],"model_version":"btc-ar1-2026-11-28-db150a76ba"}
+

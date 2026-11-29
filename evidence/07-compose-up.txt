@@ -1,0 +1,25 @@
+ Container mlops-assignment-3-pipeline-init-1 Creating 
+ Container mlops-assignment-3-postgres-1 Created 
+ Container mlops-assignment-3-pipeline-init-1 Created 
+ Container mlops-assignment-3-airflow-1 Creating 
+ Container mlops-assignment-3-api-1 Creating 
+ Container mlops-assignment-3-api-1 Created 
+ Container mlops-assignment-3-airflow-1 Created 
+ Container mlops-assignment-3-pipeline-init-1 Starting 
+ Container mlops-assignment-3-postgres-1 Starting 
+ Container mlops-assignment-3-pipeline-init-1 Started 
+ Container mlops-assignment-3-pipeline-init-1 Exited 
+ Container mlops-assignment-3-api-1 Starting 
+ Container mlops-assignment-3-postgres-1 Started 
+ Container mlops-assignment-3-api-1 Started 
+ Container mlops-assignment-3-postgres-1 Healthy 
+ Container mlops-assignment-3-airflow-1 Starting 
+ Container mlops-assignment-3-airflow-1 Started 
+ Container mlops-assignment-3-pipeline-init-1 Exited 
+ Container mlops-assignment-3-api-1 Healthy 
+ Container mlops-assignment-3-postgres-1 Healthy 
+ Container mlops-assignment-3-airflow-1 Healthy 
+NAME                            IMAGE                    COMMAND                  SERVICE    CREATED              STATUS                        PORTS
+mlops-assignment-3-airflow-1    apache/airflow:3.2.0     "/usr/bin/dumb-init …"   airflow    About a minute ago   Up About a minute (healthy)   127.0.0.1:8080->8080/tcp
+mlops-assignment-3-api-1        mlops-assignment-3-api   "gunicorn --config a…"   api        About a minute ago   Up About a minute (healthy)   127.0.0.1:5000->5000/tcp
+mlops-assignment-3-postgres-1   postgres:16-alpine       "docker-entrypoint.s…"   postgres   About a minute ago   Up About a minute (healthy)   5432/tcp

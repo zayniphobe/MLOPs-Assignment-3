@@ -1,0 +1,46 @@
+$ curl -H "Host: btc-forecast.local" http://127.0.0.1:8081/health
+{"model_stage":"production","model_version":"btc-ar1-2026-11-28","status":"ok","uptime_seconds":20.53}
+
+
+$ curl -H "Host: btc-forecast.local" http://127.0.0.1:8081/metrics
+{"model_version":"btc-ar1-2026-11-28","validation":{"end_date":"2026-11-28","mae":631.82,"mape":1.04,"rmse":767.17,"start_date":"2026-11-22"}}
+
+
+$ curl -X POST -H "Host: btc-forecast.local" -H "Content-Type: application/json" -d "{}" http://127.0.0.1:8081/predict
+{
+    "currency": "USD",
+    "forecast": [
+        {
+            "closing_price": 59261.33,
+            "date": "2026-11-29"
+        },
+        {
+            "closing_price": 59194.06,
+            "date": "2026-11-30"
+        },
+        {
+            "closing_price": 59127.22,
+            "date": "2026-12-01"
+        },
+        {
+            "closing_price": 59060.43,
+            "date": "2026-12-02"
+        },
+        {
+            "closing_price": 58993.73,
+            "date": "2026-12-03"
+        },
+        {
+            "closing_price": 58927.1,
+            "date": "2026-12-04"
+        },
+        {
+            "closing_price": 58860.54,
+            "date": "2026-12-05"
+        }
+    ],
+    "model_version": "btc-ar1-2026-11-28"
+}
+
+$ curl -X POST ... -d "{\"forecast_days\": 0}" (invalid)
+{"error": "forecast_days must be an integer from 1 to 30."} HTTP 400
