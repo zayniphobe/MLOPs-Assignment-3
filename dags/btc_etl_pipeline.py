@@ -24,7 +24,9 @@ def btc_etl_pipeline():
         context = get_current_context()
         run_key = sha256(context["run_id"].encode()).hexdigest()[:16]
         directory = Path(os.environ.get("BTC_PIPELINE_DIR", "/pipeline"))
-        as_of = context["data_interval_end"].date()
+        # Manual runs in Airflow 3 have no data interval, so use today's date.
+        interval_end = context.get("data_interval_end")
+        as_of = (interval_end or datetime.now(timezone.utc)).date()
         override = context["dag_run"].conf.get("as_of")
         if override:
             as_of = date.fromisoformat(override)
