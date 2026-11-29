@@ -56,6 +56,8 @@ deploymentSpec:
         - python
         - -m
         - src.pipeline_steps
+        - --executor-input
+        - '{{$}}'
         image: ghcr.io/zayniphobe/mlops-assignment-3:part-c
     exec-ingest:
       container:
@@ -66,6 +68,8 @@ deploymentSpec:
         - python
         - -m
         - src.pipeline_steps
+        - --executor-input
+        - '{{$}}'
         image: ghcr.io/zayniphobe/mlops-assignment-3:part-c
     exec-retrain:
       container:
@@ -79,6 +83,8 @@ deploymentSpec:
         - python
         - -m
         - src.pipeline_steps
+        - --executor-input
+        - '{{$}}'
         image: ghcr.io/zayniphobe/mlops-assignment-3:part-c
 pipelineInfo:
   name: bitcoin-forecast-training

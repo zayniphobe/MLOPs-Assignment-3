@@ -6,7 +6,7 @@ from kfp import compiler, dsl
 IMAGE = os.environ.get(
     "BTC_COMPONENT_IMAGE", "ghcr.io/zayniphobe/mlops-assignment-3:part-c"
 )
-COMMAND = ["python", "-m", "src.pipeline_steps"]
+COMMAND = ["python", "-m", "src.pipeline_steps", "--executor-input", "{{$}}"]
 
 
 @dsl.container_component

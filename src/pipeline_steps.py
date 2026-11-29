@@ -73,6 +73,7 @@ def train_candidate(feature_path: Path, model_path: Path, max_mape: float) -> di
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--executor-input", type=json.loads)
     commands = parser.add_subparsers(dest="step", required=True)
     fetch = commands.add_parser("fetch")
     fetch.add_argument("output", type=Path)
@@ -86,12 +87,23 @@ def main() -> None:
     candidate.add_argument("--max-mape", type=float, default=15)
     args = parser.parse_args()
 
+    model = None
     if args.step == "fetch":
         fetch_candles(args.output, args.as_of or datetime.now(timezone.utc).date())
     elif args.step == "features":
         prepare_features(args.raw, args.output)
     else:
-        train_candidate(args.features, args.output, args.max_mape)
+        model = train_candidate(args.features, args.output, args.max_mape)
+
+    if args.executor_input:
+        outputs = args.executor_input["outputs"]
+        artifacts = outputs["artifacts"]
+        if model:
+            artifacts["model"]["artifacts"][0]["metadata"] = {
+                "version": model["version"],
+                **model["validation"],
+            }
+        write_json(Path(outputs["outputFile"]), {"artifacts": artifacts})
 
 
 if __name__ == "__main__":
