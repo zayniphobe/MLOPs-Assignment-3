@@ -1,12 +1,19 @@
 import json
 import os
 from datetime import date, timedelta
+from hmac import compare_digest
 from math import isfinite
 from pathlib import Path
 from time import monotonic
 
 from flask import Flask, jsonify, request
-from werkzeug.exceptions import BadRequest, HTTPException, InternalServerError
+from werkzeug.exceptions import (
+    BadRequest,
+    HTTPException,
+    InternalServerError,
+    NotFound,
+    Unauthorized,
+)
 
 from app.forecast import forecast
 
@@ -59,8 +66,18 @@ def create_app() -> Flask:
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
     model_path = Path(os.environ.get("MODEL_PATH", MODEL_PATH))
-    model = json.loads(model_path.read_text(encoding="utf-8"))
+    seed_model = json.loads(model_path.read_text(encoding="utf-8"))
+    active_path = os.environ.get("ACTIVE_MODEL_PATH")
+    reload_token = os.environ.get("MODEL_RELOAD_TOKEN")
     started_at = monotonic()
+
+    def current_model() -> dict:
+        if active_path:
+            try:
+                return json.loads(Path(active_path).read_text(encoding="utf-8"))
+            except FileNotFoundError:
+                pass
+        return seed_model
 
     @app.errorhandler(HTTPException)
     def http_error(error):
@@ -77,11 +94,12 @@ def create_app() -> Flask:
         return jsonify(
             status="ok",
             uptime_seconds=round(monotonic() - started_at, 2),
-            model_version=model["version"],
+            model_version=current_model()["version"],
         )
 
     @app.get("/metrics")
     def metrics():
+        model = current_model()
         return jsonify(
             model_version=model["version"],
             validation=model["validation"],
@@ -91,6 +109,7 @@ def create_app() -> Flask:
     def predict():
         if not request.is_json:
             raise BadRequest("Send a JSON object with Content-Type application/json.")
+        model = current_model()
         days, closes, last_date = prediction_input(request.get_json(), model)
         try:
             prices = forecast(closes, model["intercept"], model["slope"], days)
@@ -109,6 +128,17 @@ def create_app() -> Flask:
                 for offset, price in enumerate(prices, start=1)
             ],
         )
+
+    @app.post("/reload")
+    def reload_model():
+        if not reload_token or not active_path:
+            raise NotFound()
+        authorization = request.headers.get("Authorization", "")
+        if not compare_digest(
+            authorization.encode(), f"Bearer {reload_token}".encode()
+        ):
+            raise Unauthorized()
+        return jsonify(model_version=current_model()["version"])
 
     return app
 

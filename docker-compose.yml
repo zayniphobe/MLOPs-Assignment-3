@@ -7,6 +7,23 @@ services:
       dockerfile: app/Dockerfile
     ports:
       - "127.0.0.1:5000:5000"
+    environment:
+      ACTIVE_MODEL_PATH: /pipeline/active/btc.json
+      MODEL_RELOAD_TOKEN: ${MODEL_RELOAD_TOKEN:-local-forecast-reload}
+    volumes:
+      - pipeline:/pipeline:ro
+    depends_on:
+      pipeline-init:
+        condition: service_completed_successfully
+
+  pipeline-init:
+    image: postgres:16-alpine
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - mkdir -p /pipeline/runs /pipeline/registry /pipeline/active && chown 50000:0 /pipeline/runs /pipeline/registry /pipeline/active
+    volumes:
+      - pipeline:/pipeline
 
   postgres:
     image: postgres:16-alpine
@@ -30,9 +47,19 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: admin:admin
+      PYTHONPATH: /opt/airflow/project
+      MODEL_RELOAD_TOKEN: ${MODEL_RELOAD_TOKEN:-local-forecast-reload}
+      BTC_MAX_MAPE: ${BTC_MAX_MAPE:-15}
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - ./src:/opt/airflow/project/src:ro
+      - ./app:/opt/airflow/project/app:ro
+      - pipeline:/pipeline
     depends_on:
       postgres:
         condition: service_healthy
+      pipeline-init:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:8080:8080"
     healthcheck:
@@ -52,3 +79,4 @@ services:
 
 volumes:
   airflowdb:
+  pipeline:
