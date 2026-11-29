@@ -5,3 +5,7 @@
 !app/requirements.txt
 !app/models/
 !app/models/btc.json
+!src/
+!src/etl_fetch.py
+!src/pipeline_steps.py
+!src/train_forecast.py

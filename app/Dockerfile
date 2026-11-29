@@ -16,6 +16,7 @@ RUN groupadd --gid 10001 forecast \
 WORKDIR /srv/forecast
 COPY --from=build /opt/venv /opt/venv
 COPY app/ app/
+COPY src/ src/
 
 USER 10001:10001
 EXPOSE 5000

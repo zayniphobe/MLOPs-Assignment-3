@@ -1,0 +1,146 @@
+# PIPELINE DEFINITION
+# Name: bitcoin-forecast-training
+# Inputs:
+#    max_mape: float [Default: 15.0]
+# Outputs:
+#    Output: system.Model
+components:
+  comp-engineer:
+    executorLabel: exec-engineer
+    inputDefinitions:
+      artifacts:
+        raw:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+    outputDefinitions:
+      artifacts:
+        features:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+  comp-ingest:
+    executorLabel: exec-ingest
+    outputDefinitions:
+      artifacts:
+        raw:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+  comp-retrain:
+    executorLabel: exec-retrain
+    inputDefinitions:
+      artifacts:
+        features:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        max_mape:
+          parameterType: NUMBER_DOUBLE
+    outputDefinitions:
+      artifacts:
+        model:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+deploymentSpec:
+  executors:
+    exec-engineer:
+      container:
+        args:
+        - features
+        - '{{$.inputs.artifacts[''raw''].path}}'
+        - '{{$.outputs.artifacts[''features''].path}}'
+        command:
+        - python
+        - -m
+        - src.pipeline_steps
+        image: ghcr.io/zayniphobe/mlops-assignment-3:part-c
+    exec-ingest:
+      container:
+        args:
+        - fetch
+        - '{{$.outputs.artifacts[''raw''].path}}'
+        command:
+        - python
+        - -m
+        - src.pipeline_steps
+        image: ghcr.io/zayniphobe/mlops-assignment-3:part-c
+    exec-retrain:
+      container:
+        args:
+        - train
+        - '{{$.inputs.artifacts[''features''].path}}'
+        - '{{$.outputs.artifacts[''model''].path}}'
+        - --max-mape
+        - '{{$.inputs.parameters[''max_mape'']}}'
+        command:
+        - python
+        - -m
+        - src.pipeline_steps
+        image: ghcr.io/zayniphobe/mlops-assignment-3:part-c
+pipelineInfo:
+  name: bitcoin-forecast-training
+root:
+  dag:
+    outputs:
+      artifacts:
+        Output:
+          artifactSelectors:
+          - outputArtifactKey: model
+            producerSubtask: retrain
+    tasks:
+      engineer:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-engineer
+        dependentTasks:
+        - ingest
+        inputs:
+          artifacts:
+            raw:
+              taskOutputArtifact:
+                outputArtifactKey: raw
+                producerTask: ingest
+        taskInfo:
+          name: engineer
+      ingest:
+        cachingOptions: {}
+        componentRef:
+          name: comp-ingest
+        taskInfo:
+          name: ingest
+      retrain:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-retrain
+        dependentTasks:
+        - engineer
+        inputs:
+          artifacts:
+            features:
+              taskOutputArtifact:
+                outputArtifactKey: features
+                producerTask: engineer
+          parameters:
+            max_mape:
+              componentInputParameter: max_mape
+        taskInfo:
+          name: retrain
+  inputDefinitions:
+    parameters:
+      max_mape:
+        defaultValue: 15.0
+        isOptional: true
+        parameterType: NUMBER_DOUBLE
+  outputDefinitions:
+    artifacts:
+      Output:
+        artifactType:
+          schemaTitle: system.Model
+          schemaVersion: 0.0.1
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.14.6
