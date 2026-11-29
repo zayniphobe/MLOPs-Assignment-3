@@ -85,3 +85,69 @@ to run it there. The three containers pass raw data, engineered features,
 and the validated model as tracked artifacts. The compiled file uses the
 `part-c` image published by GitHub Actions. Set `BTC_COMPONENT_IMAGE`
 before compiling if you need to use another image.
+
+## Deploy to Kubernetes with Minikube
+
+These steps use Docker Desktop and Minikube. Run them from the repository root.
+
+```sh
+minikube start --driver=docker --cpus=4 --memory=6g --addons=ingress,metrics-server
+minikube image build -t ghcr.io/zayniphobe/mlops-assignment-3:latest -f app/Dockerfile .
+kubectl apply -f k8s/
+kubectl rollout status deployment/btc-forecast
+kubectl get pods,svc,hpa,ingress,pvc
+```
+
+| File | What it creates |
+| --- | --- |
+| `k8s/configmap-secret.yaml` | `MODEL_STAGE`, `LOG_LEVEL`, `PORT` and paths in a ConfigMap, and the reload token in a Secret. Both are loaded as environment variables. |
+| `k8s/pvc.yaml` | A 1 GiB claim mounted at `/app/models` for retrained models and raw data. |
+| `k8s/deployment.yaml` | Three replicas with `/health` liveness and readiness probes, 100m/128Mi requests and 500m/512Mi limits. |
+| `k8s/service.yaml` | A ClusterIP service and a NodePort service on 30080, both port 80 to 5000. |
+| `k8s/hpa.yaml` | Autoscaling from 2 to 8 replicas at 60 percent CPU. |
+| `k8s/ingress.yaml` | NGINX routing for `btc-forecast.local`. |
+| `k8s/retrain-cronjob.yaml` | Daily in-cluster retraining with the same steps as the Airflow DAG. |
+
+Gunicorn reads `PORT`, `LOG_LEVEL` and `GUNICORN_WORKERS` from `app/gunicorn.conf.py`.
+The deployment ships a demo reload token. Replace it with the command in
+`k8s/configmap-secret.yaml` before sharing the cluster.
+
+### Reach the API through the ingress
+
+On Windows and macOS with the Docker driver, forward the ingress controller and send the host header.
+
+```sh
+kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8081:80
+curl -H 'Host: btc-forecast.local' http://127.0.0.1:8081/health
+curl -H 'Host: btc-forecast.local' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8081/predict
+```
+
+To use the hostname in a browser, run `minikube tunnel` as administrator and add
+`127.0.0.1 btc-forecast.local` to your hosts file.
+
+### Retrain inside the cluster
+
+```sh
+kubectl create job --from=cronjob/btc-forecast-retrain retrain-manual
+kubectl logs -f job/retrain-manual
+```
+
+The job writes the approved model to the shared volume and calls `/reload`. Every replica reads the new version on its next request.
+
+### Load test and autoscaling
+
+```sh
+kubectl create configmap locustfile --from-file=loadtest/locustfile.py
+kubectl apply -f loadtest/locust-job.yaml
+kubectl get hpa btc-forecast --watch
+kubectl logs job/btc-forecast-load
+```
+
+### Self-healing
+
+```sh
+kubectl delete pod <pod-name>
+kubectl get pods -l app=btc-forecast --watch
+```
+
+The deployment controller creates a replacement pod to restore the desired replica count.

@@ -69,6 +69,8 @@ def create_app() -> Flask:
     seed_model = json.loads(model_path.read_text(encoding="utf-8"))
     active_path = os.environ.get("ACTIVE_MODEL_PATH")
     reload_token = os.environ.get("MODEL_RELOAD_TOKEN")
+    model_stage = os.environ.get("MODEL_STAGE", "production")
+    app.logger.setLevel(os.environ.get("LOG_LEVEL", "INFO").upper())
     started_at = monotonic()
 
     def current_model() -> dict:
@@ -95,6 +97,7 @@ def create_app() -> Flask:
             status="ok",
             uptime_seconds=round(monotonic() - started_at, 2),
             model_version=current_model()["version"],
+            model_stage=model_stage,
         )
 
     @app.get("/metrics")
