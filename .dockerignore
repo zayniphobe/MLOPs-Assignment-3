@@ -1,0 +1,7 @@
+**
+!app/
+!app/app.py
+!app/forecast.py
+!app/requirements.txt
+!app/models/
+!app/models/btc.json
