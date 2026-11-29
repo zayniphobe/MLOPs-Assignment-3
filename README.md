@@ -54,3 +54,34 @@ GitHub Actions checks formatting, lint, and tests for pushes to `main` and for p
 ```sh
 docker pull ghcr.io/zayniphobe/mlops-assignment-3:latest
 ```
+
+## Run the daily Airflow pipeline
+
+Start Compose from this branch. Airflow runs the DAG named `btc_etl_pipeline`
+every day at 00:15 UTC. To try it immediately, run these commands.
+
+```sh
+docker compose up --build -d --wait
+docker compose exec airflow airflow dags test btc_etl_pipeline
+curl -sS http://localhost:5000/health
+curl -sS -H 'Content-Type: application/json' -d '{}' http://localhost:5000/predict
+```
+
+Airflow saves the raw candles, engineered features, and candidate for each run
+in the pipeline volume. Candidates above `BTC_MAX_MAPE` fail validation. The
+default limit is 15 percent. Airflow keeps approved versions in the registry
+directory and calls Flask to confirm the active version. Set
+`MODEL_RELOAD_TOKEN` in your local environment to override the Compose default.
+
+## Compile the Kubeflow pipeline
+
+```sh
+python -m pip install -r kubeflow/requirements.txt
+python -m kubeflow.btc_kfp_pipeline
+```
+
+Upload `kubeflow/btc_kfp_pipeline.yaml` to a Kubeflow Pipelines deployment
+to run it there. The three containers pass raw data, engineered features,
+and the validated model as tracked artifacts. The compiled file uses the
+`part-c` image published by GitHub Actions. Set `BTC_COMPONENT_IMAGE`
+before compiling if you need to use another image.
